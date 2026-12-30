@@ -11,6 +11,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/duxlabs-dev/dux-shell/core/internal/version"
 )
 
@@ -120,7 +121,7 @@ func configPrimaryPaths(configType string) []string {
 	configDir := filepath.Join(os.Getenv("HOME"), ".config")
 	switch configType {
 	case "Niri":
-		return []string{filepath.Join(configDir, "niri", "config.kdl")}
+		return []string{utils.NiriConfigPath()}
 	case "Hyprland":
 		return []string{filepath.Join(HyprlandConfigDir(), "hyprland.lua")}
 	case "Mango":
@@ -165,7 +166,7 @@ func (cd *ConfigDeployer) DeployNiriStockBinds(terminalCommand string) (Deployme
 }
 
 func (cd *ConfigDeployer) writeNiriBinds(binds string) (DeploymentResult, error) {
-	bindsPath := filepath.Join(os.Getenv("HOME"), ".config", "niri", "dms", "binds.kdl")
+	bindsPath := filepath.Join(utils.NiriConfigDir(), "dms", "binds.kdl")
 	result := DeploymentResult{ConfigType: BindsConfigType, Path: bindsPath}
 	if err := os.MkdirAll(filepath.Dir(bindsPath), 0o755); err != nil {
 		result.Error = err
@@ -210,7 +211,7 @@ func (cd *ConfigDeployer) DeployTerminal(terminal deps.Terminal) ([]DeploymentRe
 func (cd *ConfigDeployer) deployNiriConfig(terminalCommand string, useSystemd bool) (DeploymentResult, error) {
 	result := DeploymentResult{
 		ConfigType: "Niri",
-		Path:       filepath.Join(os.Getenv("HOME"), ".config", "niri", "config.kdl"),
+		Path:       utils.NiriConfigPath(),
 	}
 
 	configDir := filepath.Dir(result.Path)

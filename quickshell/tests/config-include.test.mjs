@@ -10,6 +10,13 @@ import test from "node:test";
 const resolve = vm.createContext({});
 vm.runInContext(readFileSync(new URL("../Common/ConfigIncludeResolve.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), resolve);
 
+test("Niri includes follow the session file and its sibling dms directory", () => {
+    const file = "/custom session/main.kdl";
+    const paths = resolve.includePaths("binds", "niri", "/config", file);
+    assert.equal(paths.configFile, file);
+    assert.equal(paths.fragmentFiles[0], "/custom session/dms/binds.kdl");
+});
+
 test("repair preserves config and fragments, backs up, and adds live includes only once", t => {
     const directory = mkdtempSync(join(tmpdir(), "dms-includes-"));
     t.after(() => rmSync(directory, { recursive: true, force: true }));

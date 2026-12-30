@@ -71,7 +71,7 @@ QtObject {
         const mango = CompositorService.compositor === "mango";
         return {
             "dir": mango ? MangoService.configDir : configDir(),
-            "configName": mango ? MangoService.configName : ""
+            "configName": CompositorService.isNiri ? NiriService.configFile : mango ? MangoService.configName : ""
         };
     }
 

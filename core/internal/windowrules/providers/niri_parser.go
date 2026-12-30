@@ -15,6 +15,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/duxlabs-dev/dux-shell/core/internal/windowrules"
 )
 
@@ -110,7 +111,7 @@ func (p *NiriRulesParser) Parse() ([]NiriWindowRule, error) {
 		p.dmsRulesExists = true
 	}
 
-	configPath := filepath.Join(p.configDir, "config.kdl")
+	configPath := utils.NiriConfigIn(p.configDir)
 	if err := p.parseFile(configPath); err != nil {
 		return nil, err
 	}
@@ -538,7 +539,7 @@ func (p *NiriRulesParser) HasDMSRulesIncluded() bool {
 
 var niriRulesMessages = configfrag.Messages{
 	Missing:     "dms/windowrules.kdl does not exist",
-	NotIncluded: "dms/windowrules.kdl is not included in config.kdl",
+	NotIncluded: "dms/windowrules.kdl is not included in the Niri config",
 	Overridden:  "Some DMS rules may be overridden by config rules",
 	Active:      "DMS window rules are active",
 }

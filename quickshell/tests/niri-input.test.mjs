@@ -17,15 +17,14 @@ function inputConfig(overrides) {
     const scope = vm.createContext({
         CompositorService: { isNiri: true },
         SettingsData: Object.assign({}, defaults, overrides),
-        StandardPaths: { ConfigLocation: 0, writableLocation: () => "/config" },
-        Paths: { strip: path => path },
+        niriDmsDir: "/config/alternate/dms",
         supports: () => true,
         replaceFileCommand: (path, content) => [path, content],
         writeInputProcess: {}
     });
     vm.runInContext(kdlString[0] + "\n" + found[0] + "\ngenerateNiriInputConfig();", scope);
     const [path, content] = scope.writeInputProcess.command;
-    assert.equal(path, "/config/niri/dms/input.kdl");
+    assert.equal(path, "/config/alternate/dms/input.kdl");
     return content;
 }
 

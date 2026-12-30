@@ -11,6 +11,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
 	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
 // BindsConfigType is the replaceConfigs key choosing stock DMS binds over the user's.
@@ -26,7 +27,7 @@ func (cd *ConfigDeployer) SetReplaceBinds(replace bool) {
 func ExistingBinds(wm deps.WindowManager) (string, bool) {
 	switch wm {
 	case deps.WindowManagerNiri:
-		return nonEmptyFile(filepath.Join(os.Getenv("HOME"), ".config", "niri", "dms", "binds.kdl"))
+		return nonEmptyFile(filepath.Join(utils.NiriConfigDir(), "dms", "binds.kdl"))
 	case deps.WindowManagerMango:
 		return MangoExistingBinds()
 	}

@@ -155,7 +155,7 @@ func runWindowrulesList(cmd *cobra.Command, args []string) {
 
 	switch compositor {
 	case "niri":
-		configDir := filepath.Join(utils.XDGConfigHome(), "niri")
+		configDir := utils.NiriConfigDir()
 
 		parseResult, err := providers.ParseNiriWindowRules(configDir)
 		if err != nil {
@@ -381,7 +381,7 @@ func runWindowrulesReorder(cmd *cobra.Command, args []string) {
 func getWindowRulesProvider(compositor string) windowrules.WritableProvider {
 	switch compositor {
 	case "niri":
-		configDir := filepath.Join(utils.XDGConfigHome(), "niri")
+		configDir := utils.NiriConfigDir()
 		return providers.NewNiriWritableProvider(configDir)
 	case "hyprland":
 		configDir := filepath.Join(utils.XDGConfigHome(), "hypr")

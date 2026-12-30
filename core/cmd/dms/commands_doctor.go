@@ -953,7 +953,7 @@ func checkWindowManagers(qsVersion string) []checkResult {
 			results = append(results, checkHyprlandDeprecatedConfig()...)
 		}
 		if c.name == "niri" {
-			results = append(results, checkNiriConfig(filepath.Join(utils.XDGConfigHome(), "niri"))...)
+			results = append(results, checkNiriConfig(utils.NiriConfigDir())...)
 		}
 		if c.name == "mangowc" {
 			mangoVersion = ver
@@ -1075,7 +1075,7 @@ var niriKeepMaxBpc = lazyregexp.New(`^\s*keep-max-bpc-unchanged\b`)
 func checkNiriConfig(niriDir string) []checkResult {
 	url := doctorDocsURL + "#compositor-checks"
 	paths, _ := filepath.Glob(filepath.Join(niriDir, "dms", "*.kdl"))
-	paths = append([]string{filepath.Join(niriDir, "config.kdl")}, paths...)
+	paths = append([]string{utils.NiriConfigIn(niriDir)}, paths...)
 
 	var results []checkResult
 	for _, path := range paths {

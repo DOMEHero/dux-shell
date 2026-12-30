@@ -3,6 +3,7 @@ package providers
 import (
 	"fmt"
 	"github.com/duxlabs-dev/dux-shell/core/internal/configfrag"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"os"
 	"path/filepath"
 	"slices"
@@ -444,7 +445,7 @@ func (p *NiriParser) Parse() (*NiriSection, error) {
 		p.dmsBindsExists = true
 	}
 
-	configPath := filepath.Join(p.configDir, "config.kdl")
+	configPath := utils.NiriConfigIn(p.configDir)
 	section, err := p.parseFile(configPath, "")
 	if err != nil {
 		return nil, err
@@ -775,7 +776,7 @@ type NiriParseResult struct {
 
 var niriBindsMessages = configfrag.Messages{
 	Missing:     "dms/binds.kdl does not exist",
-	NotIncluded: "dms/binds.kdl is not included in config.kdl",
+	NotIncluded: "dms/binds.kdl is not included in the Niri config",
 	Overridden:  "Some DMS binds may be overridden by config binds",
 	Active:      "DMS binds are active",
 }

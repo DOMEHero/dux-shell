@@ -21,7 +21,8 @@ func TestMain(m *testing.M) {
 	systemctlUserOutput = func(args ...string) (string, error) {
 		return "", fmt.Errorf("test read systemctl %v without a stub", args)
 	}
-	// Hyprland paths follow XDG_CONFIG_HOME; tests pin HOME and must not write a real config.
+	// Tests pin HOME and must not write to the active desktop.
+	os.Unsetenv("NIRI_CONFIG")
 	os.Unsetenv("XDG_CONFIG_HOME")
 	os.Exit(m.Run())
 }
@@ -56,6 +57,23 @@ func stubAutostartWants(t *testing.T) *int {
 	systemctlUserOutput = func(...string) (string, error) { return "", nil }
 	t.Cleanup(func() { systemctlUser, systemctlUserOutput = prev, prevOut })
 	return &calls
+}
+
+func TestNiriStockBindsRespectSessionConfig(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	dir := filepath.Join(home, "other session")
+	t.Setenv("NIRI_CONFIG", filepath.Join(dir, "custom.kdl"))
+	stock := filepath.Join(home, ".config", "niri", "dms", "binds.kdl")
+	require.NoError(t, os.MkdirAll(filepath.Dir(stock), 0o755))
+	require.NoError(t, os.WriteFile(stock, []byte("mine"), 0o644))
+
+	_, err := NewConfigDeployer(nil).DeployNiriStockBinds("kitty")
+	require.NoError(t, err)
+	require.FileExists(t, filepath.Join(dir, "dms", "binds.kdl"))
+	data, err := os.ReadFile(stock)
+	require.NoError(t, err)
+	assert.Equal(t, "mine", string(data))
 }
 
 func TestMergeNiriOutputSections(t *testing.T) {

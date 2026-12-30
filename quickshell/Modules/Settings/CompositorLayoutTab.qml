@@ -33,16 +33,18 @@ Item {
     function checkXrayConflicts() {
         if (!CompositorService.isNiri)
             return;
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const script = `cd "${configDir}/niri" 2>/dev/null || exit 0
-files="config.kdl"
-for f in $(sed -nE 's/^[[:space:]]*include[[:space:]]+"([^"]+)".*/\\1/p' config.kdl 2>/dev/null); do
+        const script = `cd "$1" 2>/dev/null || exit 0
+main="./$2"
+set -- "$main"
+while IFS= read -r f; do
     case "$f" in dms/*|/*dms/*) continue ;; esac
-    [ -f "$f" ] && files="$files $f"
-done
-awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
+    [ -f "$f" ] && set -- "$@" "$f"
+done <<EOF
+$(sed -nE 's/^[[:space:]]*include[[:space:]]+"([^"]+)".*/\\1/p' "$main" 2>/dev/null)
+EOF
+awk '$1 == "xray" { print FILENAME ":" FNR; exit }' "$@" 2>/dev/null`;
 
-        Proc.runCommand("check-xray-conflict", ["sh", "-c", script], (output, exitCode) => {
+        Proc.runCommand("check-xray-conflict", ["sh", "-c", script, "sh", NiriService.configDir, NiriService.configFile.split("/").pop()], (output, exitCode) => {
             xrayConflictSource = exitCode === 0 ? output.trim() : "";
         });
     }

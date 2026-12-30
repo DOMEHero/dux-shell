@@ -148,7 +148,7 @@ Singleton {
         const legacy = SettingsData.displayProfiles || {};
         const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
         const compositorDirs = {
-            "niri": configDir + "/niri/dms/profiles",
+            "niri": NiriService.niriDmsDir + "/profiles",
             "hyprland": configDir + "/hypr/dms/profiles",
             "dwl": configDir + "/mango/dms/profiles",
             "mango": configDir + "/mango/dms/profiles"
@@ -1000,7 +1000,7 @@ Singleton {
 
     function outputsConfigFile() {
         const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const paths = ConfigIncludeResolve.includePaths("outputs", CompositorService.compositor, configDir);
+        const paths = ConfigIncludeResolve.includePaths("outputs", CompositorService.compositor, configDir, CompositorService.isNiri ? NiriService.configFile : "");
         return paths ? paths.fragmentFiles[0] : "";
     }
 
@@ -1598,8 +1598,7 @@ Singleton {
         const mergedNiriSettings = buildMergedNiriSettings();
         const configContent = NiriService.buildOutputsConfig(mergedOutputs, mergedNiriSettings);
 
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const tempFile = configDir + "/niri/dms/.outputs-validate-tmp.kdl";
+        const tempFile = NiriService.niriDmsDir + "/.outputs-validate-tmp.kdl";
 
         Proc.runCommand("niri-validate-write-tmp", ["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf \'%s\' "$2" > "$1"', "sh", tempFile, configContent], (output, writeExitCode) => {
             if (writeExitCode !== 0) {

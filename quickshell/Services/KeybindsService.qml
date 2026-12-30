@@ -77,7 +77,7 @@ Singleton {
     readonly property string compositorConfigDir: {
         switch (currentProvider) {
         case "niri":
-            return configDir + "/niri";
+            return NiriService.configDir;
         case "hyprland":
             return configDir + "/hypr";
         case "mangowc":
@@ -88,7 +88,8 @@ Singleton {
     }
     readonly property string includeCompositor: currentProvider === "mangowc" ? "mango" : currentProvider
     readonly property bool includeMango: includeCompositor === "mango"
-    readonly property var includePaths: ConfigIncludeResolve.includePaths("binds", includeCompositor, includeMango ? MangoService.configDir : configDir, includeMango ? MangoService.configName : "")
+    readonly property string includeConfigName: includeCompositor === "niri" ? NiriService.configFile : includeMango ? MangoService.configName : ""
+    readonly property var includePaths: ConfigIncludeResolve.includePaths("binds", includeCompositor, includeMango ? MangoService.configDir : configDir, includeConfigName)
     readonly property string dmsBindsPath: includePaths?.fragmentFiles[0] ?? ""
     readonly property string mainConfigPath: includePaths?.configFile ?? ""
     readonly property bool readOnly: currentProvider === "hyprland" && CompositorService.isHyprland && !HyprlandService.luaConfigActive
@@ -321,7 +322,7 @@ Singleton {
         }
         const timestamp = Math.floor(Date.now() / 1000);
         const backupPath = `${mainConfigPath}.dmsbackup${timestamp}`;
-        const script = ConfigIncludeResolve.repairScriptFor("binds", includeCompositor, includeMango ? MangoService.configDir : configDir, backupPath, includeMango ? MangoService.configName : "", Proc.dmsBin);
+        const script = ConfigIncludeResolve.repairScriptFor("binds", includeCompositor, includeMango ? MangoService.configDir : configDir, backupPath, includeConfigName, Proc.dmsBin);
         if (!script)
             return;
         fixing = true;

@@ -8,6 +8,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
 	"github.com/duxlabs-dev/dux-shell/core/internal/distros"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
 func wrapText(text string, width int) string {
@@ -207,7 +208,7 @@ func (m Model) troubleshootingHints() (autostart, logs string) {
 		logs = "dms kill && dms run"
 		switch wm {
 		case deps.WindowManagerNiri:
-			autostart = `remove spawn-at-startup "dms" "run" from ~/.config/niri/config.kdl`
+			autostart = `remove spawn-at-startup "dms" "run" from ` + utils.NiriConfigPath()
 		case deps.WindowManagerHyprland:
 			autostart = `remove hl.exec_cmd("dms run") from ~/.config/hypr/hyprland.lua`
 		default:

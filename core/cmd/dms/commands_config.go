@@ -167,7 +167,7 @@ func checkHyprlandInclude(filename string) (IncludeResult, error) {
 }
 
 func checkNiriInclude(filename string) (IncludeResult, error) {
-	configDir := filepath.Join(utils.XDGConfigHome(), "niri")
+	configDir := utils.NiriConfigDir()
 
 	targetPath := filepath.Join(configDir, "dms", filename)
 	result := IncludeResult{}
@@ -176,7 +176,7 @@ func checkNiriInclude(filename string) (IncludeResult, error) {
 		result.Exists = true
 	}
 
-	mainConfig := filepath.Join(configDir, "config.kdl")
+	mainConfig := utils.NiriConfigPath()
 	if _, err := os.Stat(mainConfig); os.IsNotExist(err) {
 		return result, nil
 	}

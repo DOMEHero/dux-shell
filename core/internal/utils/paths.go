@@ -24,6 +24,25 @@ func XDGCacheHome() string { return paths.XDGCacheHome() }
 
 func XDGConfigHome() string { return paths.XDGConfigHome() }
 
+// NIRI_CONFIG names the main file. Its relative includes live beside it.
+func NiriConfigPath() string {
+	if path := os.Getenv("NIRI_CONFIG"); path != "" {
+		return path
+	}
+	return filepath.Join(XDGConfigHome(), "niri", "config.kdl")
+}
+
+func NiriConfigDir() string { return filepath.Dir(NiriConfigPath()) }
+
+// Keep explicit provider directories independent of the current session.
+func NiriConfigIn(dir string) string {
+	path := NiriConfigPath()
+	if filepath.Clean(dir) == filepath.Dir(path) {
+		return path
+	}
+	return filepath.Join(dir, "config.kdl")
+}
+
 func ExpandPath(path string) (string, error) { return paths.ExpandPath(path) }
 
 func ResolveParent(path string) string {

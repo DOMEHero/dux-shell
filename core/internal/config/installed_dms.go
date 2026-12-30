@@ -58,8 +58,8 @@ func (cd *ConfigDeployer) replaceNiriBindsFrom(ctx context.Context, dms, termina
 	}
 	defer os.RemoveAll(home)
 	cmd := exec.CommandContext(ctx, dms, "setup", "headless", "--compositor", "niri", "--force", "--no-systemd")
-	// XDG_CONFIG_HOME too, or --no-systemd removes the real user's dms.service wants link.
-	cmd.Env = append(os.Environ(), "HOME="+home, "XDG_CONFIG_HOME="+filepath.Join(home, ".config"), "TERMINAL="+terminalCommand)
+	// Keep both config writes and systemd changes inside the temporary home.
+	cmd.Env = append(os.Environ(), "NIRI_CONFIG=", "HOME="+home, "XDG_CONFIG_HOME="+filepath.Join(home, ".config"), "TERMINAL="+terminalCommand)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return result, fmt.Errorf("dms could not generate stock niri binds: %w: %s", err, bytes.TrimSpace(out))
 	}

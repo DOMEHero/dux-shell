@@ -15,6 +15,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/sblinch/kdl-go/document"
 )
 
@@ -42,19 +43,11 @@ var niriActionProperties = map[string]struct{}{
 
 func NewNiriProvider(configDir string) *NiriProvider {
 	if configDir == "" {
-		configDir = defaultNiriConfigDir()
+		configDir = utils.NiriConfigDir()
 	}
 	return &NiriProvider{
 		configDir: configDir,
 	}
-}
-
-func defaultNiriConfigDir() string {
-	configDir, err := os.UserConfigDir()
-	if err != nil {
-		return ""
-	}
-	return filepath.Join(configDir, "niri")
 }
 
 func (n *NiriProvider) Name() string {

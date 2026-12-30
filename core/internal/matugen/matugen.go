@@ -1187,6 +1187,9 @@ output_path = '%s/themes/dankshell-light.json'
 
 func substituteVars(content, shellDir string) string {
 	result := strings.ReplaceAll(content, "'SHELL_DIR/", "'"+shellDir+"/")
+	if strings.Contains(result, "'NIRI_COLORS_PATH'") {
+		result = strings.ReplaceAll(result, "'NIRI_COLORS_PATH'", strconv.Quote(filepath.Join(utils.NiriConfigDir(), "dms", "colors.kdl")))
+	}
 	result = strings.ReplaceAll(result, "'CONFIG_DIR/", "'"+utils.XDGConfigHome()+"/")
 	result = strings.ReplaceAll(result, "'DATA_DIR/", "'"+utils.XDGDataHome()+"/")
 	result = strings.ReplaceAll(result, "'CACHE_DIR/", "'"+utils.XDGCacheHome()+"/")

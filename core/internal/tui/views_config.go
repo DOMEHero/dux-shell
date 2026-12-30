@@ -285,10 +285,9 @@ func statConfig(configType string, paths ...string) ExistingConfigInfo {
 }
 
 func (m Model) wmConfigInfo() ExistingConfigInfo {
-	configDir := filepath.Join(os.Getenv("HOME"), ".config")
 	switch m.chosenWindowManager() {
 	case deps.WindowManagerNiri:
-		return statConfig("Niri", filepath.Join(configDir, "niri", "config.kdl"))
+		return statConfig("Niri", utils.NiriConfigPath())
 	case deps.WindowManagerMango:
 		return statConfig("Mango", mangoconf.MainConfigs(mangoconf.Dir())...)
 	default:

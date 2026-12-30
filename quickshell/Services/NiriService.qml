@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
+import "../Common/ConfigIncludeResolve.js" as ConfigIncludeResolve
 import "../Common/OutputModel.js" as OutputModel
 import "../Common/BlurStrength.js" as BlurStrength
 import "../Common/CompositorAnimations.js" as CompositorAnimations
@@ -17,6 +18,10 @@ Singleton {
     readonly property var log: Log.scoped("NiriService")
 
     readonly property string socketPath: Quickshell.env("NIRI_SOCKET")
+
+    readonly property string configFile: Quickshell.env("NIRI_CONFIG") || Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation)) + "/niri/config.kdl"
+    readonly property string configDir: ConfigIncludeResolve.dirname(configFile)
+    readonly property string niriDmsDir: configDir + "/dms"
 
     property var workspaces: ({})
     property var allWorkspaces: []
@@ -1232,8 +1237,7 @@ Singleton {
         if (_layoutXrayLoading)
             return;
         _layoutXrayLoading = true;
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        Proc.runCommand("niri-read-layout-xray", ["cat", configDir + "/niri/dms/layout.kdl"], (output, exitCode) => {
+        Proc.runCommand("niri-read-layout-xray", ["cat", niriDmsDir + "/layout.kdl"], (output, exitCode) => {
             _layoutXrayLoading = false;
             if (!_layoutXrayLoaded) {
                 const content = exitCode === 0 ? output : "";
@@ -1364,8 +1368,6 @@ window-rule {
     }
 }`;
 
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const niriDmsDir = configDir + "/niri/dms";
         const configPath = niriDmsDir + "/layout.kdl";
         const alttabPath = niriDmsDir + "/alttab.kdl";
 
@@ -1384,17 +1386,17 @@ window-rule {
             writeAlttabProcess.running = true;
         }
 
-        ensureDmsConfigFiles(niriDmsDir);
+        ensureDmsConfigFiles();
     }
 
     property bool _dmsConfigFilesEnsured: false
 
-    function ensureDmsConfigFiles(niriDmsDir) {
+    function ensureDmsConfigFiles() {
         if (_dmsConfigFilesEnsured)
             return;
         _dmsConfigFilesEnsured = true;
-        const script = `mkdir -p "${niriDmsDir}" && for f in outputs binds cursor windowrules colors alttab layout input animations; do [ -f "${niriDmsDir}/$f.kdl" ] || touch "${niriDmsDir}/$f.kdl"; done`;
-        Proc.runCommand("niri-ensure-dms-configs", ["sh", "-c", script], (output, exitCode) => {
+        const script = 'mkdir -p -- "$1" && for f in outputs binds cursor windowrules colors alttab layout input animations; do [ -f "$1/$f.kdl" ] || touch -- "$1/$f.kdl"; done';
+        Proc.runCommand("niri-ensure-dms-configs", ["sh", "-c", script, "sh", niriDmsDir], (output, exitCode) => {
             if (exitCode !== 0)
                 log.warn("Failed to ensure dms config files, exit code:", exitCode);
         });
@@ -1409,19 +1411,17 @@ window-rule {
         }
         if (!supports("type-in-overview"))
             return;
-        Proc.runCommand("niri-ensure-overview-rule", ["sh", "-c", `grep -qs focus-on-type-in-overview "\${XDG_CONFIG_HOME:-\$HOME/.config}/niri/dms/windowrules.kdl" || "${Proc.dmsBin}" config windowrules reorder niri "[]"`]);
+        Proc.runCommand("niri-ensure-overview-rule", ["sh", "-c", 'grep -qs focus-on-type-in-overview "$1" || "$2" config windowrules reorder niri "[]"', "sh", niriDmsDir + "/windowrules.kdl", Proc.dmsBin]);
     }
 
     function generateNiriBlurrule() {
         log.debug("Generating wpblur config...");
 
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const niriDmsDir = configDir + "/niri/dms";
         const blurrulePath = niriDmsDir + "/wpblur.kdl";
         const sourceBlurrulePath = Paths.strip(Qt.resolvedUrl("niri-wpblur.kdl"));
 
         writeBlurruleProcess.blurrulePath = blurrulePath;
-        writeBlurruleProcess.command = ["sh", "-c", `"${Proc.dmsBin}" niri-write-config "${blurrulePath}" < "${sourceBlurrulePath}" 2>&1`];
+        writeBlurruleProcess.command = ["sh", "-c", '"$1" niri-write-config "$2" < "$3" 2>&1', "sh", Proc.dmsBin, blurrulePath, sourceBlurrulePath];
         writeBlurruleProcess.running = true;
     }
 
@@ -1429,8 +1429,7 @@ window-rule {
         if (!CompositorService.isNiri)
             return;
 
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const animationsPath = configDir + "/niri/dms/animations.kdl";
+        const animationsPath = niriDmsDir + "/animations.kdl";
         const content = CompositorAnimations.generate("niri", typeof SettingsData !== "undefined" ? SettingsData : {});
 
         // Same-id calls coalesce in Proc's debounce, so a burst of setting writes is one file write
@@ -1443,15 +1442,13 @@ window-rule {
 
         log.debug("Generating cursor config...");
 
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const niriDmsDir = configDir + "/niri/dms";
         const cursorPath = niriDmsDir + "/cursor.kdl";
 
         const settings = typeof SettingsData !== "undefined" ? SettingsData.cursorSettings : null;
         if (!settings) {
             writeCursorProcess.cursorContent = "";
             writeCursorProcess.cursorPath = cursorPath;
-            writeCursorProcess.command = ["sh", "-c", `mkdir -p "${niriDmsDir}" && : > "${cursorPath}"`];
+            writeCursorProcess.command = ["sh", "-c", 'mkdir -p -- "$1" && : > "$2"', "sh", niriDmsDir, cursorPath];
             writeCursorProcess.running = true;
             return;
         }
@@ -1465,7 +1462,7 @@ window-rule {
         if (isDefaultConfig) {
             writeCursorProcess.cursorContent = "";
             writeCursorProcess.cursorPath = cursorPath;
-            writeCursorProcess.command = ["sh", "-c", `mkdir -p "${niriDmsDir}" && : > "${cursorPath}"`];
+            writeCursorProcess.command = ["sh", "-c", 'mkdir -p -- "$1" && : > "$2"', "sh", niriDmsDir, cursorPath];
             writeCursorProcess.running = true;
             return;
         }
@@ -1682,8 +1679,6 @@ window-rule {
             return;
         }
 
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const niriDmsDir = configDir + "/niri/dms";
         const outputsPath = niriDmsDir + "/outputs.kdl";
 
         Proc.runCommand("niri-write-outputs", replaceFileCommand(outputsPath, kdlContent), (output, exitCode) => {
@@ -1978,8 +1973,6 @@ window-rule {
 
         inputContent += "}\n";
 
-        const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
-        const niriDmsDir = configDir + "/niri/dms";
         const inputPath = niriDmsDir + "/input.kdl";
 
         writeInputProcess.inputContent = inputContent;

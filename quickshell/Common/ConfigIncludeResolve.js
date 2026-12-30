@@ -4,7 +4,7 @@ function shQuote(value) {
 
 function dirname(path) {
     const idx = String(path ?? "").lastIndexOf("/");
-    return idx > 0 ? path.substring(0, idx) : ".";
+    return idx < 0 ? "." : path.substring(0, idx || 1);
 }
 
 function sectionHeaderFor(includeLine) {
@@ -537,9 +537,11 @@ function includePaths(kind, compositor, configDir, configName) {
     const spec = includeSpec(kind, compositor, configName);
     if (!spec)
         return null;
-    const dir = configDir + "/" + compositorDirs[compositor];
+    // NIRI_CONFIG can select both a different directory and a different filename.
+    const configFile = compositor === "niri" && configName ? configName : configDir + "/" + compositorDirs[compositor] + "/" + spec.configName;
+    const dir = dirname(configFile);
     return {
-        configFile: dir + "/" + spec.configName,
+        configFile: configFile,
         fragmentFiles: spec.fragmentNames.map(name => dir + "/dms/" + name),
         includes: spec.includes
     };

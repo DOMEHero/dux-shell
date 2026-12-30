@@ -17,6 +17,26 @@ func writeConfigFile(t *testing.T, path, content string) {
 	}
 }
 
+func TestNiriSessionConfig(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", root)
+	dir := filepath.Join(root, "other session")
+	main := filepath.Join(dir, "custom.kdl")
+	t.Setenv("NIRI_CONFIG", main)
+	writeConfigFile(t, main, "include optional=true \"dms/binds.kdl\"\n")
+	writeConfigFile(t, filepath.Join(dir, "dms", "binds.kdl"), "binds {}\n")
+	result, err := checkNiriInclude("binds.kdl")
+	if err != nil || !result.Exists || !result.Included {
+		t.Fatalf("session include: %+v, %v", result, err)
+	}
+
+	t.Setenv("NIRI_CONFIG", "")
+	result, err = checkNiriInclude("binds.kdl")
+	if err != nil || result.Exists || result.Included {
+		t.Fatalf("default config picked up session binds: %+v, %v", result, err)
+	}
+}
+
 func TestNiriFindIncludeNestedRelativeToIncludingFile(t *testing.T) {
 	dir := t.TempDir()
 	writeConfigFile(t, filepath.Join(dir, "config.kdl"), "include \"dms/dms.kdl\"\n")

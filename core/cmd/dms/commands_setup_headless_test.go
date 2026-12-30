@@ -12,6 +12,8 @@ import (
 func TestSetupHeadlessStockBindsOnKeptNiriConfig(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("NIRI_CONFIG", "")
 	t.Setenv("TERMINAL", "kitty")
 	niriDir := filepath.Join(home, ".config", "niri")
 	if err := os.MkdirAll(filepath.Join(niriDir, "dms"), 0o755); err != nil {

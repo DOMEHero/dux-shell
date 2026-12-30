@@ -172,12 +172,11 @@ func migrateLegacyICCConfig() {
 }
 
 func legacyICCDir() string {
-	compositorDir := "niri"
 	switch screenshot.DetectCompositor() {
 	case screenshot.CompositorHyprland:
-		compositorDir = "hypr"
+		return filepath.Join(utils.XDGConfigHome(), "hypr", "dms")
 	case screenshot.CompositorMango:
-		compositorDir = "mango"
+		return filepath.Join(utils.XDGConfigHome(), "mango", "dms")
 	}
-	return filepath.Join(utils.XDGConfigHome(), compositorDir, "dms")
+	return filepath.Join(utils.NiriConfigDir(), "dms")
 }

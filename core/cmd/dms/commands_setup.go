@@ -305,7 +305,7 @@ func runSetupDmsConfig(name string) error {
 	var dmsDir string
 	switch compositor {
 	case "niri":
-		dmsDir = filepath.Join(utils.XDGConfigHome(), "niri", "dms")
+		dmsDir = filepath.Join(utils.NiriConfigDir(), "dms")
 	case "hyprland":
 		dmsDir = filepath.Join(utils.XDGConfigHome(), "hypr", "dms")
 	case "mango", "mangowc":
@@ -576,10 +576,9 @@ func checkExistingConfigs(wm deps.WindowManager, wmSelected bool, terminal deps.
 }
 
 func compositorPrimaryPaths(wm deps.WindowManager) []string {
-	homeDir := os.Getenv("HOME")
 	switch wm {
 	case deps.WindowManagerNiri:
-		return []string{filepath.Join(homeDir, ".config", "niri", "config.kdl")}
+		return []string{utils.NiriConfigPath()}
 	case deps.WindowManagerHyprland:
 		return []string{filepath.Join(config.HyprlandConfigDir(), "hyprland.lua")}
 	case deps.WindowManagerMango:
